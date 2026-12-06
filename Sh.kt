@@ -6,6 +6,15 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 
 object Sh {
+    private val newProcessMethod by lazy {
+        Shizuku::class.java.getDeclaredMethod(
+            "newProcess",
+            Array<String>::class.java,
+            Array<String>::class.java,
+            String::class.java
+        ).apply { isAccessible = true }
+    }
+
     fun isReady(): Boolean {
         return try {
             Shizuku.pingBinder() &&
@@ -32,11 +41,10 @@ object Sh {
         }
     }
 
-    @Suppress("DEPRECATION")
     fun exec(cmd: String): String {
         if (!isReady()) return ""
         return try {
-            val proc = Shizuku.newProcess(arrayOf("sh", "-c", cmd), null, null)
+            val proc = newProcessMethod.invoke(null, arrayOf("sh", "-c", cmd), null, null) as Process
             val out = BufferedReader(InputStreamReader(proc.inputStream)).use { it.readText() }
             proc.waitFor()
             out
