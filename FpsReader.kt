@@ -41,8 +41,8 @@ class FpsReader(private val targetPkg: String) {
         }
 
         val flips = Sh.exec("service call SurfaceFlinger 1013")
-        val match = Regex("Parcel\(([0-9a-fA-F ]+)").find(flips)
-        val hex = match?.groupValues?.get(1)?.trim()?.split(Regex("\s+"))?.firstOrNull()
+        val match = Regex("""Parcel\(([0-9a-fA-F ]+)""").find(flips)
+        val hex = match?.groupValues?.get(1)?.trim()?.split(Regex("""\s+"""))?.firstOrNull()
         val countNow = hex?.toLongOrNull(16) ?: return null
         val nowNs = System.nanoTime()
 
@@ -69,7 +69,7 @@ class FpsReader(private val targetPkg: String) {
     fun readCpuPercent(): Int? {
         return try {
             val line = File("/proc/stat").useLines { it.firstOrNull() } ?: return null
-            val parts = line.trim().split(Regex("\s+")).drop(1).mapNotNull { it.toLongOrNull() }
+            val parts = line.trim().split(Regex("""\s+""")).drop(1).mapNotNull { it.toLongOrNull() }
             if (parts.size < 4) return null
             val idle = parts[3] + (parts.getOrNull(4) ?: 0L)
             val total = parts.sum()
